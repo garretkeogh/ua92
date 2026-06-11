@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UA92 Process Guide</title>
+<style>
+:root {
+  --bg-primary:#f5f6f8;--bg-secondary:#ffffff;--bg-tertiary:#eef0f3;
+  --text-primary:#1c2533;--text-secondary:#4a5568;--text-muted:#8a97a8;
+  --border:#dde1e8;--sidebar-bg:#1b2a3b;--sidebar-text:#d4dbe6;
+  --sidebar-active:#243650;--sidebar-hover:#22334a;
+  --accent:#2563eb;--accent-light:#dbeafe;
+  --success:#16a34a;--success-light:#dcfce7;
+  --warning:#c07800;--warning-light:#fef9e7;
+  --danger:#c0392b;--danger-light:#fdecea;
+  --shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 8px rgba(0,0,0,.07);
+  --radius:8px;--radius-sm:5px;
+}
+[data-theme="dark"]{
+  --bg-primary:#0e1721;--bg-secondary:#162030;--bg-tertiary:#1e2d40;
+  --text-primary:#dce3ed;--text-secondary:#95a5ba;--text-muted:#5a6e84;
+  --border:#253345;--sidebar-bg:#0b1520;--sidebar-text:#d4dbe6;
+  --sidebar-active:#1a2d40;--sidebar-hover:#14253a;
+  --accent:#3b82f6;--accent-light:#1a3558;
+  --success:#22c55e;--success-light:#14432a;
+  --warning:#f59e0b;--warning-light:#3d2c00;
+  --danger:#ef4444;--danger-light:#3c1010;
+  --shadow:0 1px 3px rgba(0,0,0,.25);--shadow-md:0 4px 8px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:14px;}
+a{color:var(--accent);text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+
+/* ── Layout ── */
+.shell{display:flex;min-height:100vh;}
+
+/* ── Sidebar ── */
+.sidebar{width:232px;background:var(--sidebar-bg);color:var(--sidebar-text);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-logo h1{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.2px;line-height:1.3;}
+.sb-logo p{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.nav-group-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.3);padding:12px 8px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:500;transition:background .13s,color .13s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--sidebar-hover);color:#fff;}
+.nav-item.active{background:var(--sidebar-active);color:#fff;}
+.nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0;}
+.sb-footer{padding:10px 8px;border-top:1px solid rgba(255,255,255,.08);}
+
+/* ── Main ── */
+.main{margin-left:232px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── Topbar ── */
+.topbar{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:11px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-title{font-size:15px;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.role-select{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;font-size:13px;color:var(--text-primary);cursor:pointer;font-weight:500;}
+.btn-icon{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;cursor:pointer;color:var(--text-secondary);font-size:13px;transition:background .13s;}
+.btn-icon:hover{background:var(--border);}
+
+/* ── Pages ── */
+.page{padding:24px;display:none;flex:1;}
+.page.active{display:block;}
+
+/* ── Cards ── */
+.card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+.card-title{font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;}
+
+/* ── Grids ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;}
+.b-blue{background:var(--accent-light);color:var(--accent);}
+.b-green{background:var(--success-light);color:var(--success);}
+.b-yellow{background:var(--warning-light);color:var(--warning);}
+.b-red{background:var(--danger-light);color:var(--danger);}
+.b-gray{background:var(--bg-tertiary);color:var(--text-muted);}
+
+/* ── Banners ── */
+.ban{border-radius:var(--radius-sm);padding:9px 13px;margin-bottom:8px;font-size:13px;display:flex;gap:8px;align-items:flex-start;border-left:4px solid;}
+.ban-red{background:var(--danger-light);border-color:var(--danger);color:var(--danger);}
+.ban-yellow{background:var(--warning-light);border-color:var(--warning);color:var(--warning);}
+.ban-blue{background:var(--accent-light);border-color:var(--accent);color:var(--accent);}
+.ban-green{background:var(--success-light);border-color:var(--success);color:var(--success);}
+
+/* ── Checklist ── */
+.cl-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.cl-item:last-child{border-bottom:none;}
+.cl-item input[type=checkbox]{width:15px;height:15px;margin-top:2px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+.cl-item label{cursor:pointer;font-size:13.5px;line-height:1.4;}
+.cl-item.done label{text-decoration:line-through;color:var(--text-muted);}
+
+/* ── Steps ── */
+.steps-list{list-style:none;}
+.step-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.step-item:last-child{border-bottom:none;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step-num.done{background:var(--success);}
+.step-text{font-size:13.5px;line-height:1.5;flex:1;}
+.step-check{margin-left:4px;cursor:pointer;font-size:17px;flex-shrink:0;user-select:none;padding:0 2px;}
+
+/* ── Accordion ── */
+.acc{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:8px;}
+.acc-hd{padding:11px 15px;background:var(--bg-secondary);cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:13.5px;user-select:none;border:none;width:100%;text-align:left;color:var(--text-primary);}
+.acc-hd:hover{background:var(--bg-tertiary);}
+.acc-arrow{transition:transform .18s;font-size:11px;color:var(--text-muted);}
+.acc.open .acc-arrow{transform:rotate(180deg);}
+.acc-body{display:none;padding:12px 15px;background:var(--bg-secondary);border-top:1px solid var(--border);}
+.acc.open .acc-body{display:block;}
+
+/* ── Page header ── */
+.ph{margin-bottom:20px;}
+.ph h2{font-size:20px;font-weight:700;margin-bottom:3px;}
+.ph p{color:var(--text-secondary);font-size:13.5px;}
+
+/* ── Filter chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.chip{padding:4px 11px;border-radius:14px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-secondary);transition:all .13s;}
+.chip:hover{border-color:var(--accent);color:var(--accent);}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ── Search ── */
+.search{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-secondary);color:var(--text-primary);font-size:13px;margin-bottom:10px;}
+.search:focus{outline:none;border-color:var(--accent);}
+
+/* ── Workflow cards ── */
+.wf-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:border-color .13s,box-shadow .13s;margin-bottom:6px;}
+.wf-card:hover{border-color:var(--accent);box-shadow:var(--shadow-md);}
+.wf-card.sel{border-color:var(--accent);background:var(--accent-light);}
+.wf-card-title{font-size:13.5px;font-weight:600;margin-bottom:4px;}
+.wf-card-desc{font-size:12px;color:var(--text-secondary);line-height:1.35;}
+.wf-card-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+
+/* ── Stat cards ── */
+.stat{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;}
+.stat-n{font-size:28px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:3px;}
+.stat-l{font-size:12px;color:var(--text-muted);}
+
+/* ── Table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;padding:8px 11px;background:var(--bg-tertiary);color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.tbl td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--bg-tertiary);}
+
+/* ── Misc ── */
+.section{margin-bottom:20px;}
+.flex{display:flex;}
+.fb{display:flex;justify-content:space-between;align-items:center;}
+.gap8{gap:8px;}
+.mt4{margin-top:4px;}.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}
+.mb4{margin-bottom:4px;}.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}
+.sm{font-size:12.5px;}.muted{color:var(--text-muted);}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+.prog-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .3s;}
+
+/* ── Doc list ── */
+.doc-list{list-style:none;}
+.doc-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border);}
+.doc-item:last-child{border-bottom:none;}
+
+/* ── Today actions ── */
+.ta{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.ta:last-child{border-bottom:none;}
+.ta:hover .ta-title{color:var(--accent);}
+.ta-icon{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ta-title{font-size:13.5px;font-weight:500;}
+.ta-sub{font-size:11.5px;color:var(--text-muted);}
+
+/* ── Stage tracker ── */
+.stage-track{display:flex;margin:12px 0 4px;}
+.stage-dot{flex:1;text-align:center;position:relative;}
+.stage-dot::after{content:'';position:absolute;top:8px;left:50%;width:100%;height:2px;background:var(--border);}
+.stage-dot:last-child::after{display:none;}
+.stage-dot.done::after{background:var(--success);}
+.stage-circle{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);background:var(--bg-secondary);display:inline-flex;align-items:center;justify-content:center;font-size:9px;position:relative;z-index:1;}
+.stage-dot.done .stage-circle{background:var(--success);border-color:var(--success);color:#fff;}
+.stage-dot.current .stage-circle{background:var(--accent);border-color:var(--accent);color:#fff;}
+.stage-lbl{font-size:9px;color:var(--text-muted);margin-top:4px;line-height:1.2;}
+
+/* ── Quick actions ── */
+.qa{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:13px;cursor:pointer;transition:border-color .13s,box-shadow .13s;display:flex;align-items:flex-start;gap:11px;}
+.qa:hover{border-color:var(--accent);box-shadow:var(--shadow-md);}
+.qa-icon{font-size:20px;flex-shrink:0;}
+.qa-title{font-size:13.5px;font-weight:600;margin-bottom:2px;}
+.qa-desc{font-size:12px;color:var(--text-muted);}
+
+/* ── Decision cards ── */
+.dc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+.dc{border:1px solid var(--border);border-radius:var(--radius);padding:11px;background:var(--bg-tertiary);}
+.dc-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;color:var(--text-secondary);}
+.dc-content{font-size:13px;}
+
+/* ── Workflows split layout ── */
+.wf-layout{display:grid;grid-template-columns:300px 1fr;gap:16px;min-height:calc(100vh - 140px);}
+.wf-list-panel{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;}
+.wf-list-hd{padding:12px 12px 8px;border-bottom:1px solid var(--border);background:var(--bg-tertiary);}
+.wf-list-body{padding:8px;flex:1;overflow-y:auto;max-height:calc(100vh - 230px);}
+.wf-detail-panel{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:20px;overflow-y:auto;max-height:calc(100vh - 190px);}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:40px 20px;color:var(--text-muted);}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+
+/* ── Mobile nav ── */
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg-secondary);border-top:1px solid var(--border);z-index:200;}
+.mob-nav-items{display:flex;}
+.mob-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;cursor:pointer;color:var(--text-muted);font-size:10px;font-weight:500;transition:color .13s;flex:1;border:none;background:none;}
+.mob-nav-item.active{color:var(--accent);}
+.mob-icon{font-size:18px;}
+
+/* ── Responsive ── */
+@media(max-width:1060px){.g4{grid-template-columns:repeat(2,1fr);}.wf-layout{grid-template-columns:260px 1fr;}}
+@media(max-width:820px){
+  .sidebar{transform:translateX(-100%);}
+  .main{margin-left:0;}
+  .mob-nav{display:block;}
+  .page{padding:16px;padding-bottom:68px;}
+  .g2,.g3{grid-template-columns:1fr;}
+  .g4{grid-template-columns:1fr 1fr;}
+  .topbar{padding:10px 14px;}
+  .wf-layout{grid-template-columns:1fr;}
+  .wf-list-body,.wf-detail-panel{max-height:360px;}
+  .dc-grid{grid-template-columns:1fr;}
+}
+@media(max-width:480px){.g4{grid-template-columns:1fr;}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+</style>
+</head>
+<body data-theme="light">
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <h1>UA92 Process Guide</h1>
+    <p>Staff Operations Tool</p>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-group-label">Navigation</div>
+    <button class="nav-item active" data-page="dashboard" onclick="nav('dashboard')"><span class="nav-icon">⊞</span>Dashboard</button>
+    <button class="nav-item" data-page="workflows" onclick="nav('workflows')"><span class="nav-icon">⟶</span>Workflows</button>
+    <button class="nav-item" data-page="checklists" onclick="nav('checklists')"><span class="nav-icon">☑</span>Checklists</button>
+    <button class="nav-item" data-page="deadlines" onclick="nav('deadlines')"><span class="nav-icon">◷</span>Deadlines</button>
+    <button class="nav-item" data-page="resources" onclick="nav('resources')"><span class="nav-icon">◉</span>Resources</button>
+  </nav>
+  <div class="sb-footer">
+    <button class="nav-item" onclick="toggleTheme()"><span class="nav-icon" id="theme-icon">☽</span><span id="theme-lbl">Dark mode</span></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="topbar-right">
+      <select class="role-select" id="role-sel" onchange="setRole(this.value)">
+        <option>Lecturer</option>
+        <option>Moderator</option>
+        <option>Course Leader</option>
+      </select>
+    </div>
+  </header>
+  <main>
+    <div class="page active" id="page-dashboard"><div id="dash"></div></div>
+    <div class="page" id="page-workflows"><div id="wflows"></div></div>
+    <div class="page" id="page-checklists"><div id="chks"></div></div>
+    <div class="page" id="page-deadlines"><div id="dlns"></div></div>
+    <div class="page" id="page-resources"><div id="res"></div></div>
+  </main>
+</div>
+
+</div><!-- shell -->
+
+<!-- MOBILE NAV -->
+<nav class="mob-nav">
+  <div class="mob-nav-items">
+    <button class="mob-nav-item active" data-page="dashboard" onclick="nav('dashboard')"><span class="mob-icon">⊞</span>Home</button>
+    <button class="mob-nav-item" data-page="workflows" onclick="nav('workflows')"><span class="mob-icon">⟶</span>Workflows</button>
+    <button class="mob-nav-item" data-page="checklists" onclick="nav('checklists')"><span class="mob-icon">☑</span>Checks</button>
+    <button class="mob-nav-item" data-page="deadlines" onclick="nav('deadlines')"><span class="mob-icon">◷</span>Dates</button>
+    <button class="mob-nav-item" data-page="resources" onclick="nav('resources')"><span class="mob-icon">◉</span>Info</button>
+  </div>
+</nav>
+
+<script>
+/* ================================================================
+   DATA LAYER
+   ----------------------------------------------------------------
+   To edit content:
+   - Workflows: edit the WORKFLOWS array (~line 90)
+   - Deadlines: edit the DEADLINES array (~line 240)
+   - Checklists: edit the CHECKLISTS array (~line 270)
+   - Resources: edit the RESOURCES object (~line 340)
+   ================================================================ */
+
+const ROLES = ['Lecturer','Moderator','Course Leader'];
+
+const STAGES = ['Before Delivery','During Teaching','After Submission','Moderation','Final Release'];
+
+// ── WORKFLOWS ──────────────────────────────────────────────────
+const WORKFLOWS = [
+  {
+    id:'wf1', icon:'📋',
+    title:'Assessment Setup',
+    description:'Configure and publish assignments in Microsoft Teams before student delivery begins.',
+    stage:'Before Delivery',
+    roles:['Lecturer','Course Leader'],
+    documents:['Assessment Brief (PDF)','Block Handbook (PowerPoint)','Module Specification','Assessment Moderation Form','Rubric'],
+    steps:[
+      'Open the Teams block channel.',
+      'Navigate to the Assignments tab.',
+      'Click Create and select the correct assignment type.',
+      'Attach the assignment brief to the assignment.',
+      'Open the assignment options panel.',
+      'Enable Turnitin integration (omit this step for exams).',
+      'Enter the assignment title and full student instructions.',
+      'Attach the assessment brief as a supporting file.',
+      'Set the submission date and time (Friday week 3 by 6pm unless otherwise agreed with the Course Leader).',
+      'Set total marks to 100.',
+      'Add the rubric to the assignment.',
+      'Add the correct student cohort.',
+      'Double-check all details — title, dates, rubric, Turnitin — before assigning.',
+      'Click Assign to publish the assessment.'
+    ],
+    warnings:[
+      'Do NOT return grades to students until the moderator has authorised release in writing on the specified date.',
+      'Ensure the assignment brief has been internally moderated before publishing.',
+      'All assignment briefs and marking criteria must be approved before delivery.'
+    ],
+    exceptions:[
+      {label:'Exam',desc:'Omit the assignment brief attachment and Turnitin. Use provided exam questions and solution sheets.'},
+      {label:'Group work',desc:'Unless the brief states otherwise, group work is marked collectively as a single grade.'}
+    ],
+    escalation:[
+      'Unsure about setup → contact Course Leader before publishing.',
+      'Brief discrepancies → refer to Course Leader immediately.'
+    ]
+  },
+  {
+    id:'wf2', icon:'🎥',
+    title:'Lesson Delivery and Recording',
+    description:'Deliver and record sessions via Microsoft Teams, ensuring materials are available to students in advance.',
+    stage:'During Teaching',
+    roles:['Lecturer'],
+    documents:['Lesson Slide Deck','Block Handbook','Assessment Brief','Reading Files (journals, books, phrasebank, command verbs)'],
+    steps:[
+      'Access lesson materials via General > Files > Class Materials.',
+      'Confirm the slide deck has been uploaded at least 24 hours before the lesson (filename must include lesson topic).',
+      'Open the Teams block channel.',
+      'Click Meet Now to start the meeting.',
+      'Start and join the meeting, then close the initial pop-up.',
+      'Share the slide deck via screen share.',
+      'Start recording: click More > Record and Transcribe > Start Recording.',
+      'Confirm the recording notification when prompted.',
+      'Deliver the lesson.',
+      'At the end, leave the meeting and confirm the recording has saved to channel files.'
+    ],
+    warnings:[
+      'Slide decks must be uploaded at least 24 hours before the lesson.',
+      'Filenames must include the lesson topic for student navigation.',
+      'All documentation must be stored under Class Materials — students must not be able to amend source files.'
+    ],
+    exceptions:[],
+    escalation:['Recording fails → notify students in General post and escalate to Course Leader.']
+  },
+  {
+    id:'wf3', icon:'✅',
+    title:'Attendance Recording',
+    description:'Record and manage student attendance accurately through the Teams attendance tool.',
+    stage:'During Teaching',
+    roles:['Lecturer'],
+    documents:['Attendance Portal Link'],
+    steps:[
+      'Open the Attendance tab in the Teams channel.',
+      'Find the correct teaching delivery date and click the arrow to expand.',
+      'Click Edit Occurrence.',
+      'Click Select All to mark all students as present initially.',
+      'Individually mark any absent students.',
+      'Confirm your changes using the green tick.',
+      'To undo an entry, use the red X.',
+      'Complete attendance during the first break of the lesson.',
+      'Record any late arrivals appropriately.'
+    ],
+    warnings:[
+      'If attendance cannot be completed during the session, send the attendance portal link via email after 6pm on the day.',
+      'Lateness must be recorded separately from absence.'
+    ],
+    exceptions:[],
+    escalation:['Portal unavailable → contact Course Leader to agree an alternative recording method.']
+  },
+  {
+    id:'wf4', icon:'📝',
+    title:'Marking',
+    description:'Mark and provide feedback on student submissions in Teams, following the rubric and all learning outcomes.',
+    stage:'After Submission',
+    roles:['Lecturer'],
+    documents:['Marking Rubric','Assessment Brief','Grades Spreadsheet','Moderation Form','Student Work Export (with student ID and grade)'],
+    steps:[
+      'Open the Assignments tab and navigate to Past Due assignments.',
+      'Open the first submission and review the Turnitin report.',
+      'Exclude the bibliography and reference list from the similarity score.',
+      'If suspected malpractice, collusion, or ghost writing is identified — refer immediately to the Course Leader. Do not continue marking.',
+      'Mark the work against the rubric, ensuring all learning outcomes are met.',
+      'Annotate the student\'s work directly in Teams.',
+      'Complete the rubric for each submission.',
+      'Provide a minimum of three feedforward points in the feedback field.',
+      'Enter the grade and feedback into Teams.',
+      'DO NOT return grades to students at this stage.',
+      'Export the grades spreadsheet.',
+      'Highlight moderated work, suspected malpractice, and late submissions on the spreadsheet.',
+      'Complete the moderation form.',
+      'Export student work with student ID and grade attached.',
+      'Upload the full package to the Mod Box.',
+      'Return grades only after written moderator authorisation on the specified release date.'
+    ],
+    warnings:[
+      '⚠ DO NOT return grades to students until moderator authorisation has been received in writing.',
+      'Suspected malpractice must be referred to the Course Leader immediately — do not grade or annotate the work.',
+      'All learning outcomes must be met before a pass can be awarded.',
+      'Group work is marked collectively unless the brief states otherwise.'
+    ],
+    exceptions:[
+      {label:'Exams',desc:'Use the provided marking criteria. 100% of exam scripts must be moderated by the Course Leader.'},
+      {label:'Group work',desc:'Marked collectively as a group unless the brief explicitly states individual marking.'}
+    ],
+    escalation:[
+      'Suspected malpractice → refer to Course Leader immediately, do not grade.',
+      'Grade boundary dispute → discuss with Course Leader and moderator, record written rationale.',
+      'Student fails one element but passes module overall → no resit required.'
+    ]
+  },
+  {
+    id:'wf5', icon:'📁',
+    title:'Moderation Preparation',
+    description:'Prepare and upload the complete moderation package to the Mod Box after marking.',
+    stage:'Moderation',
+    roles:['Lecturer','Course Leader'],
+    documents:['Grades Spreadsheet (moderated sample highlighted)','Assessment Moderation Form','Student Work Export (with IDs and grades)','Mod Box upload confirmation'],
+    steps:[
+      'Confirm all marking is complete and feedback has been entered in Teams.',
+      'Export the full grades spreadsheet.',
+      'Identify the moderation sample: all firsts, all fails, and the square root of the remaining cohort.',
+      'Highlight the moderation sample, suspected malpractice cases, and late submissions on the spreadsheet.',
+      'Complete the moderation form in full.',
+      'Export student work files with student IDs and grades attached.',
+      'Upload all documents to the designated Mod Box folder.',
+      'Notify the moderator that the work is ready for review.'
+    ],
+    warnings:[
+      'Do not release grades before moderation is complete and authorised.',
+      'The moderation sample must include all firsts, all fails, and the square root of the remaining cohort.'
+    ],
+    exceptions:[{label:'Exams',desc:'100% of exam scripts must be moderated. Provide scanned copies of marked scripts.'}],
+    escalation:['Mod Box inaccessible → contact Course Leader for alternative upload method.']
+  },
+  {
+    id:'wf6', icon:'🔍',
+    title:'Moderator Review',
+    description:'Review the moderation sample, confirm grade consistency, and sign off for onward submission.',
+    stage:'Moderation',
+    roles:['Moderator','Course Leader'],
+    documents:['Moderated Work Sample','Grades Spreadsheet','Assessment Moderation Form','Rubric'],
+    steps:[
+      'Access the Mod Box folder and download the moderation package.',
+      'Review the sample: all firsts, all fails, and the square root of the remaining cohort.',
+      'Check each submission against the rubric and marking criteria.',
+      'If a grade movement across a band boundary is suggested, discuss the rationale with the marker first.',
+      'Record any grade changes and the written rationale on the moderation form.',
+      'Check that all learning outcomes are evidenced in the feedback.',
+      'Review Turnitin flags for any unresolved malpractice concerns.',
+      'When moderation is complete, add a comment "Completed" on the moderation form.',
+      'Copy in the Course Leader for onward submission and sign-off.'
+    ],
+    warnings:[
+      'Moderation is NOT second marking — it checks consistency and standards, not re-marks the work.',
+      'Any grade change across a band boundary requires written rationale.',
+      'Do not authorise grade release until the moderation form is fully signed off.'
+    ],
+    exceptions:[{label:'Exams',desc:'100% moderation required. Course Leader acts as moderator for all exam scripts.'}],
+    escalation:[
+      'Significant grade discrepancies → escalate to Course Leader for panel review.',
+      'Unresolved malpractice → refer to Course Leader and registry.'
+    ]
+  },
+  {
+    id:'wf7', icon:'💬',
+    title:'Student Communication and Tracking',
+    description:'Maintain consistent, professional communication with students throughout the block.',
+    stage:'During Teaching',
+    roles:['Lecturer','Course Leader'],
+    documents:['Welcome Message Template','SOW (Scheme of Work)','Class Materials folder'],
+    steps:[
+      'Before the block begins, send a welcome message to all students in the General channel.',
+      'Include first week details, meeting times, and room information.',
+      'Upload the Scheme of Work (SOW) to the CPD team.',
+      'Post group announcements in General posts.',
+      'Send individual messages using Teams Chat for private communication.',
+      'Optionally, use Teams Insights to monitor student engagement and sentiment.',
+      'Ensure all documentation is stored in Class Materials only.',
+      'Upload lesson slide decks at least 24 hours before each session.',
+      'Include the lesson topic in all slide deck filenames.',
+      'Monitor attendance and follow up with absent students as required.'
+    ],
+    warnings:[
+      'Do not share editable documents directly with students — Class Materials folder only.',
+      'Slide decks must be uploaded at least 24 hours before the lesson.',
+      'All official communications should be via Teams.'
+    ],
+    exceptions:[],
+    escalation:[
+      'Welfare concerns → refer to personal tutor and Course Leader.',
+      'Persistent non-engagement → escalate to Course Leader for intervention.'
+    ]
+  },
+  {
+    id:'wf8', icon:'🔄',
+    title:'Resits and Exceptions',
+    description:'Manage resit assessments, EMC decisions, and exceptional circumstances.',
+    stage:'After Submission',
+    roles:['Lecturer','Course Leader'],
+    documents:['Assessment Calendar','EMC Decision Record','Resit Brief or New Assessment','Registry Correspondence'],
+    steps:[
+      'Confirm resit schedule: resits occur after the following block, after CPD dates in the assessment calendar.',
+      'Confirm resit submissions are due by Friday of week 7 / break week.',
+      'For EMC cases: mark as normal, then notify registry. Registry applies any grade penalties.',
+      'Identify the correct resit type: rework (written work) or new assessment (practical, group, or exam).',
+      'Check — if the student has failed one element but passed the module overall, no resit is permitted.',
+      'Set up the resit in Teams following the standard assessment setup process.',
+      'Mark resit work using the standard marking workflow.',
+      'Upload resit materials to Mod Box for moderation.',
+      'Release resit grades following the same moderator authorisation process.'
+    ],
+    warnings:[
+      'If a student fails one element but passes the module overall, no resit is permitted.',
+      'EMC decisions are made by registry — do not adjust grades without registry instruction.',
+      'Written work resits are reworks of the original. Practical, group, and exam reassessments are new assessments.'
+    ],
+    exceptions:[
+      {label:'EMC',desc:'Mark as normal. Registry applies any applicable penalties or exemptions.'},
+      {label:'Exam resit',desc:'Always a new assessment — cannot be a rework of the original exam answers.'}
+    ],
+    escalation:[
+      'EMC disputes → registry handles all decisions.',
+      'Student appeals → Course Leader and registry.',
+      'Malpractice in resits → same process as original, refer to Course Leader.'
+    ]
+  },
+  {
+    id:'wf9', icon:'🎓',
+    title:'Final Grade Release',
+    description:'Release final grades to students following full moderation sign-off on the specified date.',
+    stage:'Final Release',
+    roles:['Lecturer','Course Leader'],
+    documents:['Signed Moderation Form','Final Grades Spreadsheet','External Examiner Sign-off (where applicable)'],
+    steps:[
+      'Confirm the moderation form has been signed off by the moderator.',
+      'Wait for the Course Leader to send the final moderation link and external examiner sign-off (where required).',
+      'Do not release grades before receiving written authorisation.',
+      'On the specified release date, open Assignments in Teams.',
+      'Return grades and feedback to each student.',
+      'Confirm all students have received their grade notification.',
+      'Notify the Course Leader once grades are released.'
+    ],
+    warnings:[
+      '⚠ DO NOT release grades before the specified date and without written moderator authorisation.',
+      'External examiner sign-off may be required — check with Course Leader before releasing.',
+      'Release grades only on the date specified in the assessment calendar.'
+    ],
+    exceptions:[],
+    escalation:[
+      'Authorisation not received by release date → contact Course Leader immediately.',
+      'Student grade queries → direct to Course Leader and formal appeals process.'
+    ]
+  }
+];
+
+// ── DEADLINES ─────────────────────────────────────────────────
+const DEADLINES = [
+  {id:'d1', assessment:'Assessment 1', event:'Submission Due', date:'Friday, Week 3', time:'6:00 PM', notes:'Unless otherwise agreed with Course Leader', urgency:'high'},
+  {id:'d2', assessment:'Assessment 1', event:'Marking Complete', date:'Friday, Week 4', time:'End of day', notes:'', urgency:'medium'},
+  {id:'d3', assessment:'Assessment 1', event:'Grades Released', date:'Monday, Week 6', time:'', notes:'After moderator authorisation', urgency:'medium'},
+  {id:'d4', assessment:'Assessment 2', event:'Submission Due', date:'Monday, Week 7', time:'9:00 AM', notes:'', urgency:'high'},
+  {id:'d5', assessment:'Assessment 2', event:'Marking Complete', date:'Friday, Week 7', time:'End of day', notes:'', urgency:'medium'},
+  {id:'d6', assessment:'Assessment 2', event:'Grades Released', date:'Per Assessment Calendar', time:'', notes:'See assessment calendar for exact date', urgency:'low'},
+  {id:'d7', assessment:'Exam', event:'Exam Date', date:'Tuesday, Week 6', time:'Per timetable', notes:'100% moderation required', urgency:'high'},
+  {id:'d8', assessment:'Exam', event:'Moderation Complete', date:'Before grade release', time:'', notes:'Course Leader moderates 100% of scripts', urgency:'high'},
+  {id:'d9', assessment:'Resit', event:'Resit Submission Due', date:'Friday, Week 7 / Break Week', time:'End of day', notes:'After the following block, post-CPD dates', urgency:'medium'},
+  {id:'d10', assessment:'Slide Decks', event:'Upload Deadline', date:'24 hrs before lesson', time:'', notes:'Include lesson topic in filename', urgency:'medium'},
+  {id:'d11', assessment:'Assessment Setup', event:'Internal Moderation', date:'Before delivery commences', time:'', notes:'Brief and criteria must be moderated before publishing', urgency:'high'}
+];
+
+// ── CHECKLISTS ────────────────────────────────────────────────
+const CHECKLISTS = [
+  {
+    id:'cl1', phase:'Prior to Delivery Commencement', icon:'📌', roles:['Lecturer','Course Leader'],
+    items:[
+      {id:'i1', text:'Assignment brief or exam answers reviewed and aligned to module specification'},
+      {id:'i2', text:'Slide decks reviewed and approved'},
+      {id:'i3', text:'Meeting held with Course Leader to confirm delivery plan'},
+      {id:'i4', text:'Assessment brief or exam uploaded to Teams under Class Materials'},
+      {id:'i5', text:'Block handbook uploaded to Class Materials'},
+      {id:'i6', text:'Welcome message sent to all students with first week details, times, and room'},
+      {id:'i7', text:'SOW (Scheme of Work) sent to CPD team'},
+      {id:'i8', text:'Assessment moderation form completed and filed'},
+      {id:'i9', text:'Assessment set up in Teams (title, brief, rubric, Turnitin, dates)'}
+    ]
+  },
+  {
+    id:'cl2', phase:'During Delivery', icon:'🎯', roles:['Lecturer'],
+    items:[
+      {id:'i10', text:'Lesson slide decks uploaded at least 24 hours before each session'},
+      {id:'i11', text:'Slide deck filenames include the lesson topic'},
+      {id:'i12', text:'Session recorded in Teams (Record and Transcribe enabled)'},
+      {id:'i13', text:'Attendance completed during first break of each session'},
+      {id:'i14', text:'Lateness recorded separately from absence'},
+      {id:'i15', text:'Late attendance email sent after 6pm where not completed in session'},
+      {id:'i16', text:'Student engagement monitored via Teams Insights (optional)'}
+    ]
+  },
+  {
+    id:'cl3', phase:'Marking – Non-Exam Assessments', icon:'📝', roles:['Lecturer'],
+    items:[
+      {id:'i17', text:'All submissions reviewed in Teams Past Due Assignments'},
+      {id:'i18', text:'Turnitin reports reviewed; bibliography excluded from similarity score'},
+      {id:'i19', text:'Suspected malpractice, collusion, or ghost writing referred to Course Leader before marking'},
+      {id:'i20', text:'Work marked against rubric in Teams'},
+      {id:'i21', text:'All learning outcomes confirmed as met in feedback'},
+      {id:'i22', text:'Work annotated directly in Teams'},
+      {id:'i23', text:'Rubric completed for each submission'},
+      {id:'i24', text:'Minimum three feedforward points provided per submission'},
+      {id:'i25', text:'Grade and feedback entered into Teams (grades NOT returned to students yet)'},
+      {id:'i26', text:'Grades spreadsheet exported and moderation sample highlighted'},
+      {id:'i27', text:'Moderation form completed'},
+      {id:'i28', text:'Student work exported with student ID and grade attached'},
+      {id:'i29', text:'Full package uploaded to Mod Box'}
+    ]
+  },
+  {
+    id:'cl4', phase:'Marking – Exams', icon:'📄', roles:['Lecturer','Course Leader'],
+    items:[
+      {id:'i30', text:'Exam scripts marked using provided marking criteria'},
+      {id:'i31', text:'Grades and feedback entered into Teams'},
+      {id:'i32', text:'100% of exam scripts sent for moderation by Course Leader'},
+      {id:'i33', text:'Sample of moderated exam scripts scanned and uploaded to Mod Box'}
+    ]
+  },
+  {
+    id:'cl5', phase:'Final Moderation and Release', icon:'🔍', roles:['Moderator','Course Leader'],
+    items:[
+      {id:'i34', text:'Moderator reviews all firsts, all fails, and square root of remaining cohort'},
+      {id:'i35', text:'Moderation form completed with written rationale for any grade changes'},
+      {id:'i36', text:'Moderator comments "Completed" on moderation form and copies in Course Leader'},
+      {id:'i37', text:'Course Leader sends final moderation link and external examiner sign-off'},
+      {id:'i38', text:'Lecturer releases grades on the specified date only, after written authorisation received'}
+    ]
+  }
+];
+
+// ── RESOURCES ─────────────────────────────────────────────────
+const RESOURCES = {
+  keyRules:[
+    'Do not return grades to students until moderator authorisation has been received in writing.',
+    'Assessment briefs must be internally moderated before being published to students.',
+    'Slide decks must be uploaded at least 24 hours before the lesson.',
+    'Filenames must include the lesson topic.',
+    'All documentation must be stored in Class Materials — students must not be able to amend source files.',
+    'Turnitin must be enabled for all non-exam submissions.',
+    'A minimum of three feedforward points must be provided per submission.',
+    'Group work is marked collectively unless the brief explicitly states individual marking.',
+    'If a student fails one element but passes the module overall, no resit is permitted.'
+  ],
+  moderationRules:[
+    'Moderation is NOT second marking — it checks consistency and standards.',
+    'Moderate: all first-class submissions, all fails, and the square root of the remaining cohort.',
+    'Exam scripts require 100% moderation by the Course Leader.',
+    'Any grade movement across a band boundary requires written rationale on the moderation form.',
+    'Moderation is complete when the form is signed and the moderator has copied in the Course Leader.'
+  ],
+  folderLocations:[
+    {label:'Class Materials', path:'Teams > General > Files > Class Materials', desc:'All student-facing docs: brief, handbook, slide decks, reading files'},
+    {label:'Mod Box', path:'SharePoint / designated Mod Box folder', desc:'Grades spreadsheet, student work export, moderation form'},
+    {label:'Reading Files', path:'Teams > General > Files > Class Materials > Reading', desc:'Journals, books, phrasebank, command verbs'},
+    {label:'Assignments', path:'Teams > Assignments tab', desc:'All student submissions, feedback, and grades'}
+  ],
+  escalationRoutes:[
+    {scenario:'Suspected malpractice / collusion / ghost writing', action:'Do not grade. Refer immediately to Course Leader.'},
+    {scenario:'Grade boundary dispute', action:'Discuss with Course Leader and moderator. Record written rationale.'},
+    {scenario:'EMC claim', action:'Mark as normal. Notify Registry. Registry applies penalties/exemptions.'},
+    {scenario:'Student welfare concern / non-engagement', action:'Refer to personal tutor and Course Leader.'},
+    {scenario:'Attendance portal unavailable', action:'Contact Course Leader for alternative recording method.'},
+    {scenario:'Mod Box inaccessible', action:'Contact Course Leader for alternative upload method.'},
+    {scenario:'Grade release authorisation not received', action:'Contact Course Leader immediately. Do not release.'},
+    {scenario:'Student appeal', action:'Direct to Course Leader and formal registry appeals process.'}
+  ],
+  terminology:[
+    {term:'EMC', def:'Extenuating Medical Circumstances — Registry makes all decisions; lecturers mark as normal.'},
+    {term:'Mod Box', def:'The designated upload folder for moderation packages (grades, work, forms).'},
+    {term:'Feedforward', def:'Constructive future-facing feedback points provided alongside a grade.'},
+    {term:'SOW', def:'Scheme of Work — the delivery plan sent to the CPD team before the block begins.'},
+    {term:'Band boundary', def:'Grade boundaries between classification bands (Fail / Pass / Merit / Distinction).'},
+    {term:'Moderation sample', def:'All firsts + all fails + square root of the remaining cohort.'},
+    {term:'CPD dates', def:'Continuing Professional Development dates used as scheduling anchors.'},
+    {term:'Turnitin', def:'Plagiarism detection tool integrated with Teams Assignments. Exclude bibliography from score.'},
+    {term:'Class Materials', def:'The Teams folder where all student-facing documents are stored.'},
+    {term:'Past Due', def:'The Assignments view showing submissions that have passed the deadline.'}
+  ]
+};
+
+/* ================================================================
+   APPLICATION STATE (in-memory only)
+   ================================================================ */
+const S = {
+  page:'dashboard',
+  role:'Lecturer',
+  wfId: WORKFLOWS[0].id,
+  wfFilters:{role:'all', stage:'all', q:''},
+  checks:{},   // itemId → bool
+  steps:{},    // wfId_idx → bool
+  theme:'light'
+};
+
+// seed checklist state
+CHECKLISTS.forEach(ph => ph.items.forEach(it => { S.checks[it.id] = false; }));
+
+/* ================================================================
+   NAVIGATION
+   ================================================================ */
+function nav(page) {
+  S.page = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('[data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  const titles = {dashboard:'Dashboard',workflows:'Workflows',checklists:'Checklists',deadlines:'Deadlines',resources:'Resources'};
+  document.getElementById('topbar-title').textContent = titles[page]||page;
+  render(page);
+}
+
+function setRole(r) { S.role = r; render(S.page); }
+
+function toggleTheme() {
+  S.theme = S.theme==='light'?'dark':'light';
+  document.body.setAttribute('data-theme', S.theme);
+  document.getElementById('theme-icon').textContent = S.theme==='dark'?'☀':'☽';
+  document.getElementById('theme-lbl').textContent = S.theme==='dark'?'Light mode':'Dark mode';
+}
+
+function render(page) {
+  const map = {dashboard:renderDash, workflows:renderWorkflows, checklists:renderChecklists, deadlines:renderDeadlines, resources:renderResources};
+  if (map[page]) map[page]();
+}
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function badgeClass(role){ return role==='Moderator'?'b-yellow':role==='Course Leader'?'b-green':'b-gray'; }
+function urgencyBadge(u){ const m={high:'b-red High',medium:'b-yellow Medium',low:'b-green Low'}; const p=m[u]||'b-gray ?'; const [cls,lbl]=p.split(' '); return `<span class="badge ${cls}">${lbl}</span>`; }
+function progressPct(){ let d=0,t=0; CHECKLISTS.forEach(ph=>ph.items.forEach(it=>{ t++;if(S.checks[it.id])d++; })); return t?Math.round(d/t*100):0; }
+function totalChecked(){ let d=0; CHECKLISTS.forEach(ph=>ph.items.forEach(it=>{ if(S.checks[it.id])d++; })); return d; }
+function totalItems(){ let t=0; CHECKLISTS.forEach(ph=>ph.items.forEach(()=>t++)); return t; }
+
+/* ================================================================
+   DASHBOARD
+   ================================================================ */
+function renderDash(){
+  const role = S.role;
+  const myWfs = WORKFLOWS.filter(w=>w.roles.includes(role));
+  const pct = progressPct();
+  const done = totalChecked();
+  const total = totalItems();
+  const currentStage = 1; // index into STAGES — change to drive the tracker
+
+  const todayMap = {
+    Lecturer:[
+      {icon:'✅',title:'Complete today\'s attendance',sub:'Attendance tab > Edit Occurrence',wf:'wf3'},
+      {icon:'🎥',title:'Prepare lesson materials',sub:'Upload slides 24 hrs before the session',wf:'wf2'},
+      {icon:'📝',title:'Review pending submissions',sub:'Assignments > Past Due',wf:'wf4'}
+    ],
+    Moderator:[
+      {icon:'🔍',title:'Check Mod Box for new packages',sub:'Review moderation work awaiting sign-off',wf:'wf6'},
+      {icon:'📁',title:'Review moderation sample',sub:'All firsts, all fails, √ cohort',wf:'wf6'}
+    ],
+    'Course Leader':[
+      {icon:'📋',title:'Confirm assessment setup',sub:'Ensure briefs are moderated before publishing',wf:'wf1'},
+      {icon:'🔍',title:'Oversee moderation sign-off',sub:'Send final moderation link when ready',wf:'wf9'},
+      {icon:'🔄',title:'Check resit schedule',sub:'Confirm resit deadlines with registry',wf:'wf8'}
+    ]
+  };
+  const today = todayMap[role]||todayMap.Lecturer;
+
+  document.getElementById('dash').innerHTML = `
+<div class="ph"><h2>Welcome, ${esc(role)}</h2><p>Your operational guide for the current block. Use this dashboard to track progress and access key workflows.</p></div>
+
+<div class="card section">
+  <div class="card-title">Block Stage Progress</div>
+  <div class="stage-track">
+    ${STAGES.map((s,i)=>`
+      <div class="stage-dot ${i<currentStage?'done':i===currentStage?'current':''}">
+        <div class="stage-circle">${i<currentStage?'✓':i+1}</div>
+        <div class="stage-lbl">${esc(s)}</div>
+      </div>`).join('')}
+  </div>
+  <div class="mt8 sm muted">Currently in: <strong>${esc(STAGES[currentStage])}</strong></div>
+</div>
+
+<div class="g4 section">
+  <div class="stat"><div class="stat-n">${myWfs.length}</div><div class="stat-l">Your Workflows</div></div>
+  <div class="stat"><div class="stat-n">${done}</div><div class="stat-l">Checklist Items Done</div></div>
+  <div class="stat"><div class="stat-n">${pct}%</div><div class="stat-l">Overall Progress</div></div>
+  <div class="stat"><div class="stat-n">${DEADLINES.filter(d=>d.urgency==='high').length}</div><div class="stat-l">High Priority Deadlines</div></div>
+</div>
+
+<div class="g2 section">
+  <div class="card">
+    <div class="card-title">Today's Likely Actions</div>
+    ${today.map(a=>`
+      <div class="ta" onclick="openWf('${a.wf}')">
+        <div class="ta-icon">${a.icon}</div>
+        <div><div class="ta-title">${esc(a.title)}</div><div class="ta-sub">${esc(a.sub)}</div></div>
+      </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">Critical Rules</div>
+    <div class="ban ban-red">⚠ Do not return grades until written moderator authorisation is received.</div>
+    <div class="ban ban-red">⚠ Assessment briefs must be internally moderated before publishing.</div>
+    <div class="ban ban-yellow">⚠ Slide decks must be uploaded at least 24 hours before each lesson.</div>
+    <div class="ban ban-blue">ℹ Suspected malpractice must be referred to Course Leader immediately.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card-title mb8">Quick Access</div>
+  <div class="g3">
+    ${myWfs.slice(0,6).map(wf=>`
+      <div class="qa" onclick="openWf('${wf.id}')">
+        <div class="qa-icon">${wf.icon}</div>
+        <div>
+          <div class="qa-title">${esc(wf.title)}</div>
+          <div class="qa-desc">${esc(wf.description.slice(0,65))}…</div>
+          <div class="mt4"><span class="badge b-blue">${esc(wf.stage)}</span></div>
+        </div>
+      </div>`).join('')}
+  </div>
+</div>
+
+<div class="card section">
+  <div class="fb mb8">
+    <div class="card-title" style="margin-bottom:0">Upcoming High-Priority Deadlines</div>
+    <span onclick="nav('deadlines')" style="font-size:12px;color:var(--accent);cursor:pointer;">View all →</span>
+  </div>
+  <table class="tbl">
+    <thead><tr><th>Assessment</th><th>Event</th><th>Due</th><th>Priority</th></tr></thead>
+    <tbody>
+      ${DEADLINES.filter(d=>d.urgency==='high').map(d=>`
+        <tr><td><strong>${esc(d.assessment)}</strong></td><td>${esc(d.event)}</td><td>${esc(d.date)}${d.time?' · '+esc(d.time):''}</td><td>${urgencyBadge(d.urgency)}</td></tr>`).join('')}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="fb mb8">
+    <div class="card-title" style="margin-bottom:0">Checklist Progress</div>
+    <span onclick="nav('checklists')" style="font-size:12px;color:var(--accent);cursor:pointer;">Open checklists →</span>
+  </div>
+  <div class="fb sm muted"><span>${done} of ${total} items complete</span><span>${pct}%</span></div>
+  <div class="prog-bar mt4"><div class="prog-fill" style="width:${pct}%"></div></div>
+</div>`;
+}
+
+function openWf(id){ S.wfId=id; nav('workflows'); }
+
+/* ================================================================
+   WORKFLOWS
+   ================================================================ */
+function renderWorkflows(){
+  const {role,stage,q} = S.wfFilters;
+  const filtered = WORKFLOWS.filter(w=>{
+    const rOk = role==='all'||w.roles.includes(role);
+    const sOk = stage==='all'||w.stage===stage;
+    const qOk = !q||w.title.toLowerCase().includes(q.toLowerCase())||w.description.toLowerCase().includes(q.toLowerCase());
+    return rOk&&sOk&&qOk;
+  });
+  const sel = WORKFLOWS.find(w=>w.id===S.wfId)||filtered[0]||null;
+  if(sel&&!WORKFLOWS.find(w=>w.id===S.wfId)) S.wfId=sel.id;
+
+  document.getElementById('wflows').innerHTML = `
+<div class="ph"><h2>Workflows</h2><p>Step-by-step operational guides. Filter by role and stage, then select a workflow to view details.</p></div>
+<div class="wf-layout">
+  <div class="wf-list-panel">
+    <div class="wf-list-hd">
+      <input class="search" placeholder="Search workflows…" value="${esc(q)}" oninput="setWfFilter('q',this.value)">
+      <div class="chips">
+        <div class="chip ${role==='all'?'active':''}" onclick="setWfFilter('role','all')">All roles</div>
+        ${ROLES.map(r=>`<div class="chip ${role===r?'active':''}" onclick="setWfFilter('role','${esc(r)}')">${esc(r)}</div>`).join('')}
+      </div>
+      <div class="chips">
+        <div class="chip ${stage==='all'?'active':''}" onclick="setWfFilter('stage','all')">All stages</div>
+        ${STAGES.map(s=>`<div class="chip ${stage===s?'active':''}" onclick="setWfFilter('stage',\`${esc(s)}\`)">${esc(s)}</div>`).join('')}
+      </div>
+    </div>
+    <div class="wf-list-body">
+      ${filtered.length===0?`<div class="empty"><div class="empty-icon">🔍</div><p>No workflows match your filters.</p></div>`:''}
+      ${filtered.map(wf=>`
+        <div class="wf-card ${sel&&sel.id===wf.id?'sel':''}" onclick="selWf('${wf.id}')">
+          <div class="wf-card-title">${wf.icon} ${esc(wf.title)}</div>
+          <div class="wf-card-desc">${esc(wf.description.slice(0,80))}…</div>
+          <div class="wf-card-meta">
+            <span class="badge b-blue">${esc(wf.stage)}</span>
+            ${wf.roles.map(r=>`<span class="badge ${badgeClass(r)}">${esc(r)}</span>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+  <div class="wf-detail-panel">
+    ${sel?wfDetail(sel):`<div class="empty"><div class="empty-icon">📋</div><p>Select a workflow to view details.</p></div>`}
+  </div>
+</div>`;
+}
+
+function wfDetail(wf){
+  const stepsDone = wf.steps.filter((_,i)=>S.steps[`${wf.id}_${i}`]).length;
+  return `
+<div>
+  <div style="font-size:22px;font-weight:700;margin-bottom:5px;">${wf.icon} ${esc(wf.title)}</div>
+  <p style="color:var(--text-secondary);font-size:13.5px;margin-bottom:10px;">${esc(wf.description)}</p>
+  <div class="flex gap8 mb12">
+    <span class="badge b-blue">${esc(wf.stage)}</span>
+    ${wf.roles.map(r=>`<span class="badge ${badgeClass(r)}">${esc(r)}</span>`).join('')}
+  </div>
+  <div class="divider"></div>
+
+  ${wf.warnings.length?`<div class="section">${wf.warnings.map(w=>`<div class="ban ban-red">⚠ ${esc(w)}</div>`).join('')}</div>`:''}
+
+  <div class="acc open" id="acc-s-${wf.id}">
+    <button class="acc-hd" onclick="togAcc('acc-s-${wf.id}')"><span>Step-by-step Instructions (${wf.steps.length} steps · ${stepsDone} done)</span><span class="acc-arrow">▼</span></button>
+    <div class="acc-body">
+      <ul class="steps-list">
+        ${wf.steps.map((step,i)=>{
+          const k=`${wf.id}_${i}`;const done=!!S.steps[k];
+          return `<li class="step-item">
+            <div class="step-num ${done?'done':''}">${done?'✓':i+1}</div>
+            <div class="step-text" style="${done?'color:var(--text-muted);text-decoration:line-through':''}">${esc(step)}</div>
+            <span class="step-check" onclick="togStep('${wf.id}',${i})" title="${done?'Mark incomplete':'Mark complete'}" style="color:${done?'var(--success)':'var(--border)'};">${done?'✓':'○'}</span>
+          </li>`;
+        }).join('')}
+      </ul>
+      <div class="mt8 sm muted">${stepsDone} / ${wf.steps.length} steps complete</div>
+    </div>
+  </div>
+
+  <div class="acc" id="acc-d-${wf.id}">
+    <button class="acc-hd" onclick="togAcc('acc-d-${wf.id}')"><span>Required Documents (${wf.documents.length})</span><span class="acc-arrow">▼</span></button>
+    <div class="acc-body">
+      <ul class="doc-list">${wf.documents.map(d=>`<li class="doc-item"><span>📄</span><span>${esc(d)}</span></li>`).join('')}</ul>
+    </div>
+  </div>
+
+  ${wf.exceptions.length?`
+  <div class="acc" id="acc-e-${wf.id}">
+    <button class="acc-hd" onclick="togAcc('acc-e-${wf.id}')"><span>Exceptions and Special Cases</span><span class="acc-arrow">▼</span></button>
+    <div class="acc-body">
+      <div class="dc-grid">${wf.exceptions.map(e=>`<div class="dc"><div class="dc-title">${esc(e.label)}</div><div class="dc-content">${esc(e.desc)}</div></div>`).join('')}</div>
+    </div>
+  </div>`:''}
+
+  ${wf.escalation.length?`
+  <div class="acc" id="acc-esc-${wf.id}">
+    <button class="acc-hd" onclick="togAcc('acc-esc-${wf.id}')"><span>Escalation Routes</span><span class="acc-arrow">▼</span></button>
+    <div class="acc-body">
+      ${wf.escalation.map(e=>`<div class="ban ban-yellow">⚡ ${esc(e)}</div>`).join('')}
+    </div>
+  </div>`:''}
+</div>`;
+}
+
+function selWf(id){ S.wfId=id; renderWorkflows(); }
+function setWfFilter(k,v){ S.wfFilters[k]=v; renderWorkflows(); }
+function togStep(wfId,idx){ const k=`${wfId}_${idx}`; S.steps[k]=!S.steps[k]; renderWorkflows(); }
+function togAcc(id){ const el=document.getElementById(id); if(el) el.classList.toggle('open'); }
+
+/* ================================================================
+   CHECKLISTS
+   ================================================================ */
+function renderChecklists(){
+  const pct=progressPct(), done=totalChecked(), total=totalItems();
+  document.getElementById('chks').innerHTML = `
+<div class="ph"><h2>Checklists</h2><p>Track your progress through each phase. Ticked items persist for this session only.</p></div>
+
+<div class="card section">
+  <div class="fb">
+    <div><div class="card-title" style="margin-bottom:2px">Overall Progress</div><div class="sm muted">${done} of ${total} items complete</div></div>
+    <div style="font-size:26px;font-weight:700;color:var(--accent)">${pct}%</div>
+  </div>
+  <div class="prog-bar mt8"><div class="prog-fill" style="width:${pct}%"></div></div>
+</div>
+
+${CHECKLISTS.map(ph=>{
+  const phDone=ph.items.filter(it=>S.checks[it.id]).length;
+  const phTotal=ph.items.length;
+  const phPct=Math.round(phDone/phTotal*100);
+  return `
+<div class="acc open section" id="acc-cl-${ph.id}">
+  <button class="acc-hd" onclick="togAcc('acc-cl-${ph.id}')">
+    <div class="flex gap8" style="align-items:center">
+      <span>${ph.icon}</span><span>${esc(ph.phase)}</span>
+      ${ph.roles.map(r=>`<span class="badge ${badgeClass(r)}">${esc(r)}</span>`).join('')}
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="sm muted">${phDone}/${phTotal}</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+  </button>
+  <div class="acc-body">
+    <div class="prog-bar mb12"><div class="prog-fill" style="width:${phPct}%;background:var(--success)"></div></div>
+    ${ph.items.map(it=>`
+      <div class="cl-item ${S.checks[it.id]?'done':''}" onclick="togCheck('${it.id}')">
+        <input type="checkbox" id="ck-${it.id}" ${S.checks[it.id]?'checked':''} onchange="togCheck('${it.id}')">
+        <label for="ck-${it.id}">${esc(it.text)}</label>
+      </div>`).join('')}
+  </div>
+</div>`;
+}).join('')}`;
+}
+
+function togCheck(id){ S.checks[id]=!S.checks[id]; renderChecklists(); }
+
+/* ================================================================
+   DEADLINES
+   ================================================================ */
+function renderDeadlines(){
+  const grp={};
+  DEADLINES.forEach(d=>{ if(!grp[d.assessment]) grp[d.assessment]=[]; grp[d.assessment].push(d); });
+  document.getElementById('dlns').innerHTML = `
+<div class="ph"><h2>Deadlines</h2><p>Key dates and submission deadlines for the current block. Always confirm with the official assessment calendar.</p></div>
+<div class="ban ban-yellow mb16">⚠ Always verify exact dates with your Course Leader and the assessment calendar.</div>
+${Object.entries(grp).map(([assess,rows])=>`
+<div class="card section">
+  <div class="card-title">${esc(assess)}</div>
+  <table class="tbl">
+    <thead><tr><th>Event</th><th>Due Date</th><th>Time</th><th>Notes</th><th>Priority</th></tr></thead>
+    <tbody>
+      ${rows.map(d=>`<tr>
+        <td><strong>${esc(d.event)}</strong></td>
+        <td>${esc(d.date)}</td>
+        <td>${d.time?esc(d.time):'—'}</td>
+        <td class="sm muted">${d.notes?esc(d.notes):'—'}</td>
+        <td>${urgencyBadge(d.urgency)}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>`).join('')}
+<div class="card">
+  <div class="card-title">Key Scheduling Rules</div>
+  <ul class="doc-list">
+    <li class="doc-item"><span>📌</span><span>Resits occur after the following block, after CPD dates in the assessment calendar</span></li>
+    <li class="doc-item"><span>📌</span><span>Resit submissions due by Friday of week 7 / break week</span></li>
+    <li class="doc-item"><span>📌</span><span>100% exam moderation required before grade release</span></li>
+    <li class="doc-item"><span>📌</span><span>Grades only released after written moderator authorisation</span></li>
+    <li class="doc-item"><span>📌</span><span>Always cross-reference with the official assessment calendar</span></li>
+  </ul>
+</div>`;
+}
+
+/* ================================================================
+   RESOURCES
+   ================================================================ */
+function renderResources(){
+  document.getElementById('res').innerHTML = `
+<div class="ph"><h2>Resources</h2><p>Key rules, moderation guidance, folder locations, escalation routes, and terminology.</p></div>
+
+<div class="acc open section" id="acc-r1">
+  <button class="acc-hd" onclick="togAcc('acc-r1')"><span>📌 Key Rules</span><span class="acc-arrow">▼</span></button>
+  <div class="acc-body">
+    ${RESOURCES.keyRules.map(r=>`<div class="ban ban-red">⚠ ${esc(r)}</div>`).join('')}
+  </div>
+</div>
+
+<div class="acc open section" id="acc-r2">
+  <button class="acc-hd" onclick="togAcc('acc-r2')"><span>🔍 Moderation Sampling Rules</span><span class="acc-arrow">▼</span></button>
+  <div class="acc-body">
+    ${RESOURCES.moderationRules.map(r=>`<div class="ban ban-blue">ℹ ${esc(r)}</div>`).join('')}
+    <div class="dc-grid mt8">
+      <div class="dc"><div class="dc-title">Always include</div><div class="dc-content">All first-class submissions<br>All fail submissions</div></div>
+      <div class="dc"><div class="dc-title">Plus</div><div class="dc-content">√ (square root) of the remaining cohort</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="acc section" id="acc-r3">
+  <button class="acc-hd" onclick="togAcc('acc-r3')"><span>📁 Required Folder and Document Locations</span><span class="acc-arrow">▼</span></button>
+  <div class="acc-body">
+    <table class="tbl">
+      <thead><tr><th>Location</th><th>Path</th><th>Contains</th></tr></thead>
+      <tbody>
+        ${RESOURCES.folderLocations.map(f=>`<tr>
+          <td><strong>${esc(f.label)}</strong></td>
+          <td style="font-family:monospace;font-size:12px">${esc(f.path)}</td>
+          <td class="muted sm">${esc(f.desc)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="acc section" id="acc-r4">
+  <button class="acc-hd" onclick="togAcc('acc-r4')"><span>⚡ Escalation Routes</span><span class="acc-arrow">▼</span></button>
+  <div class="acc-body">
+    <table class="tbl">
+      <thead><tr><th>Scenario</th><th>Action Required</th></tr></thead>
+      <tbody>
+        ${RESOURCES.escalationRoutes.map(e=>`<tr>
+          <td><strong>${esc(e.scenario)}</strong></td>
+          <td>${esc(e.action)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="acc section" id="acc-r5">
+  <button class="acc-hd" onclick="togAcc('acc-r5')"><span>💡 Terminology and Help</span><span class="acc-arrow">▼</span></button>
+  <div class="acc-body">
+    <table class="tbl">
+      <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+      <tbody>
+        ${RESOURCES.terminology.map(t=>`<tr>
+          <td><strong>${esc(t.term)}</strong></td>
+          <td>${esc(t.def)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>`;
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+document.addEventListener('DOMContentLoaded', ()=>render('dashboard'));
+</script>
+</body>
+</html>
